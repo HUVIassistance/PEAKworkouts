@@ -178,7 +178,7 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
         </div>
 
         <div className="bg-[#111a2e] border border-[#233556] rounded-xl p-3.5 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-[#16223b] border border-[#233556] flex items-center justify-center text-purple-400 shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-[#16223b] border border-[#233556] flex items-center justify-center text-[#f47b20] shrink-0">
             <Clock className="w-5 h-5" />
           </div>
           <div>
@@ -194,21 +194,21 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
 
       {/* SECTION 1: FREQUENCY & PERIOD ANALYSIS */}
       <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-sm space-y-3">
-        <div className="flex items-center justify-between border-b border-[#233556] pb-2">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-[#f47b20]" />
-            <h3 className="font-bold text-white text-sm">
-              Fréquence d'entraînement par période
+        <div className="flex items-center justify-between gap-3 border-b border-[#233556] pb-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <Calendar className="w-4 h-4 text-[#f47b20] shrink-0" />
+            <h3 className="font-bold text-white text-sm min-w-0">
+              Fréquence d'entraînement
             </h3>
           </div>
-          <span className="text-xs font-mono text-emerald-400 font-semibold">
-            {workoutsThisWeek >= 3 ? '🎯 Objectif 3x/semaine atteint' : `${workoutsThisWeek}/3 séances`}
+          <span className="text-xs font-mono text-[#f47b20] font-semibold shrink-0 whitespace-nowrap">
+            {workoutsThisWeek >= 3 ? 'Objectif atteint' : `${workoutsThisWeek}/3 séances`}
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {/* Cette semaine */}
-          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3 text-center space-y-1">
+          {/* Cette semaine — sous-cartes APLATIES : le fond suffit, la bordure alourdit (carte-dans-carte) */}
+          <div className="bg-[#0d1424] rounded-xl p-3 text-center space-y-1">
             <span className="text-[11px] font-semibold text-slate-400 block">
               Cette semaine
             </span>
@@ -221,7 +221,7 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
           </div>
 
           {/* Ce mois-ci */}
-          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3 text-center space-y-1">
+          <div className="bg-[#0d1424] rounded-xl p-3 text-center space-y-1">
             <span className="text-[11px] font-semibold text-slate-400 block">
               Ce mois-ci
             </span>

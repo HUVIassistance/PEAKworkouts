@@ -194,12 +194,13 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
                 </p>
               </div>
 
+              {/* pas de barre latérale sur une boîte arrondie : fond teinté + label, plus propre */}
               {inspectExercise.tips && (
-                <div className="bg-[#111a2e] border-l-2 border-[#f47b20] p-2 rounded-r-lg">
-                  <span className="font-bold text-[#f47b20] text-[10px] block">
+                <div className="bg-[#f47b20]/10 border border-[#f47b20]/30 p-2.5 rounded-lg">
+                  <span className="font-bold text-[#f47b20] text-[10px] block uppercase tracking-wide">
                     Conseil d'exécution
                   </span>
-                  <p className="text-slate-300 text-[11px] mt-0.5">{inspectExercise.tips}</p>
+                  <p className="text-slate-200 text-[11px] mt-1 leading-relaxed">{inspectExercise.tips}</p>
                 </div>
               )}
             </div>
