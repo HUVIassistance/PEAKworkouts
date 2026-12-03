@@ -1,0 +1,55 @@
+name: Design gate (anti-slop)
+
+# Gate de design déterministe : bloque le déploiement si le code UI porte des
+# tells IA (gradient-text, animate-bounce, palette violette, glow, etc.).
+# Aucune clé API, aucun LLM — 62 règles locales (Impeccable).
+#
+# Critère : 0 finding de sévérité `warning` ou pire.
+# Les `advisory` (ex. animate-bounce intentionnel) sont affichés mais ne bloquent pas.
+# Exception légitime :  npx impeccable ignores add-value <regle> <valeur> --reason "..."
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  impeccable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Detect UI anti-patterns (block on warning+)
+        run: |
+          set +e
+          npx -y impeccable@latest detect src/ --json > impeccable-report.json
+          SCAN=$?
+          echo "scan exit: $SCAN"
+          if [ ! -s impeccable-report.json ]; then
+            echo "::error::Le scan n'a produit aucun rapport (chemin src/ absent ou scan impossible)"
+            exit 1
+          fi
+          node -e "
+            const d = require('./impeccable-report.json');
+            const bloq = d.filter(x => ['warning','error','critical'].includes(String(x.severity)));
+            d.forEach(f => console.log(f.severity.padEnd(9) + ' ' + String(f.antipattern).padEnd(22) + ' ' + f.file + ':' + (f.line || '')));
+            console.log('');
+            console.log(d.length + ' finding(s) — ' + bloq.length + ' bloquant(s) (warning+)');
+            if (bloq.length) {
+              console.log('::error::' + bloq.length + ' finding(s) warning+ — livrable refuse. Corriger, ou documenter une exception : npx impeccable ignores add-value <regle> <valeur> --reason \"...\"');
+              process.exit(2);
+            }
+          "
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: impeccable-report
+          path: impeccable-report.json
+          if-no-files-found: ignore
