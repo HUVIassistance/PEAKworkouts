@@ -31,6 +31,9 @@ export interface AppSettings {
   /** ID Notion du programme actif (traçabilité du dernier sync). */
   notionProgramId?: string;
   lastSyncAt?: string;
+  /** Heure (0-12) à laquelle la journée d'entraînement bascule. Hugo s'entraîne
+   *  la nuit et parfois au petit matin : à 08 h 58, c'est encore la veille. */
+  dayRolloverHour?: number;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -224,11 +227,11 @@ export function localDateString(date?: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-/** Jour d'entraînement : la journée bascule à 3 h 30 du matin.
- *  Hugo lance ses séances entre 01 h et 03 h et ne dort qu'après. La date est de
- *  toute façon figée au LANCEMENT, donc une séance commencée à 23 h 45 et finie
- *  à 00 h 41 reste sur sa journée de départ. */
-export const TRAINING_DAY_ROLLOVER_MINUTES = 210; // 3 h 30
+/** Jour d'entraînement : la journée bascule à `dayRolloverHour` (réglable).
+ *  Hugo s'entraîne entre 22 h et 09 h et ne dort qu'après : sa séance de 08 h 58
+ *  appartient encore à la veille. La date reste figée au LANCEMENT, donc une
+ *  séance commencée à 23 h 45 et finie à 00 h 41 garde sa journée de départ. */
+export const DEFAULT_DAY_ROLLOVER_HOUR = 9;
 
 /** Séances régularisées à la main : leur date ne doit JAMAIS être recalculée,
  *  sinon un changement de bascule les fait basculer d'un jour. */
@@ -238,9 +241,20 @@ export const PINNED_SESSION_DATES: Record<string, string> = {
   'log-1793614160417': '2026-11-01',
 };
 
-export function trainingDateString(date?: Date): string {
+export function getDayRolloverHour(): number {
+  const h = getSettings().dayRolloverHour;
+  return typeof h === 'number' && h >= 0 && h <= 12 ? h : DEFAULT_DAY_ROLLOVER_HOUR;
+}
+
+export function setDayRolloverHour(hour: number): void {
+  const clean = Math.min(12, Math.max(0, Math.round(hour)));
+  saveSettings({ ...getSettings(), dayRolloverHour: clean });
+}
+
+export function trainingDateString(date?: Date, rolloverHour?: number): string {
   const d = date ? new Date(date.getTime()) : new Date();
-  d.setMinutes(d.getMinutes() - TRAINING_DAY_ROLLOVER_MINUTES);
+  const hour = rolloverHour === undefined ? getDayRolloverHour() : rolloverHour;
+  d.setMinutes(d.getMinutes() - hour * 60);
   return localDateString(d);
 }
 

@@ -10,6 +10,8 @@ export interface MonthDayInfo {
 interface MonthCalendarProps {
   month: Date;
   todayStr: string;
+  rolloverHour: number;
+  onRolloverChange: (hour: number) => void;
   onMonthChange: (d: Date) => void;
   onClose: () => void;
   onSelectDay: (dateStr: string) => void;
@@ -22,7 +24,7 @@ const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export function MonthCalendar({ month, todayStr, onMonthChange, onClose, onSelectDay, infoFor }: MonthCalendarProps) {
+export function MonthCalendar({ month, todayStr, rolloverHour, onRolloverChange, onMonthChange, onClose, onSelectDay, infoFor }: MonthCalendarProps) {
   const year = month.getFullYear();
   const m = month.getMonth();
   const first = new Date(year, m, 1);
@@ -143,6 +145,25 @@ export function MonthCalendar({ month, todayStr, onMonthChange, onClose, onSelec
           </span>
         </div>
         <p className="text-[10px] text-slate-500 text-center pt-2">Touche un jour pour le marquer ou lancer la séance.</p>
+
+        {/* Bascule de journée : indispensable pour un entraînement nocturne */}
+        <div className="flex items-center justify-between gap-2 pt-3 mt-2 border-t border-[#233556]">
+          <span className="text-[11px] text-slate-400">Ma journée bascule à</span>
+          <select
+            value={rolloverHour}
+            onChange={(e) => onRolloverChange(Number(e.target.value))}
+            className="bg-[#16223b] border border-[#233556] text-slate-200 text-[11px] font-semibold rounded-lg px-2 py-1 focus:outline-none"
+          >
+            {Array.from({ length: 13 }, (_, h) => (
+              <option key={h} value={h}>
+                {h === 0 ? 'minuit' : `${h} h`}
+              </option>
+            ))}
+          </select>
+        </div>
+        <p className="text-[9px] text-slate-500 pt-1">
+          Avant cette heure, l'app compte encore la veille (séance finie à 8 h 58 = journée précédente).
+        </p>
       </div>
     </div>
   );

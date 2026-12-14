@@ -33,6 +33,8 @@ import {
   getSettings,
   localDateString,
   trainingDateString,
+  getDayRolloverHour,
+  setDayRolloverHour,
 } from '../utils/storage.ts';
 import {
   makeCycleResolver,
@@ -79,9 +81,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
     'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
   ];
 
-  // Jour d'entraînement : bascule à 4 h du matin (une séance à 00 h 30 reste
-  // rattachée à la veille), pour coller à un usage nocturne.
-  const todayDateStr = trainingDateString(now);
+  // Jour d'entraînement : bascule réglable (par défaut 9 h), pour coller à un
+  // usage nocturne — une séance de 08 h 58 appartient encore à la veille.
+  const [rolloverHour, setRolloverHour] = useState<number>(getDayRolloverHour());
+  const todayDateStr = trainingDateString(now, rolloverHour);
   const todayRef = new Date(todayDateStr + 'T12:00:00');
 
   const formattedDate = `${dayNames[todayRef.getDay()]} ${todayRef.getDate()} ${monthNames[todayRef.getMonth()]} ${todayRef.getFullYear()}`;
@@ -738,6 +741,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <MonthCalendar
           month={monthCal}
           todayStr={todayDateStr}
+          rolloverHour={rolloverHour}
+          onRolloverChange={(h) => {
+            setDayRolloverHour(h);
+            setRolloverHour(h);
+          }}
           onMonthChange={setMonthCal}
           onClose={() => setMonthCal(null)}
           onSelectDay={(d) => {
