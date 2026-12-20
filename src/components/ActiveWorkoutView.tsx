@@ -351,11 +351,13 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
     const targetEx = updated[currentStep.exerciseIndex];
     const currentIsCompleted = !!targetEx.sets[currentStep.setIndex]?.completed;
     targetEx.sets.forEach((s, idx) => {
-      if (idx === currentStep.setIndex && currentIsCompleted) {
-        // Série déjà validée : on CORRIGE cette série, sans toucher aux autres.
+      if (idx === currentStep.setIndex) {
+        // Série courante : toujours modifiable (validée = correction d'un fait,
+        // non validée = préparation de la série à venir).
         s.weight = newWeight;
-      } else if (idx > currentStep.setIndex && !s.completed) {
-        // Série à venir : on prépare la suite, comme avant.
+      } else if (!currentIsCompleted && idx > currentStep.setIndex && !s.completed) {
+        // On ne propage QUE si on est en train de préparer une série à venir.
+        // (Corriger une série déjà validée ne doit pas écraser les suivantes.)
         s.weight = newWeight;
       }
     });
