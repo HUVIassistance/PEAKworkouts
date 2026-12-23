@@ -131,6 +131,9 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
 
   // Modals
   const [showOverview, setShowOverview] = useState(false);
+  // Index de la série choisie dans la liste : la vue d'ensemble et l'écran
+  // d'édition doivent rester sur CETTE série, pas retomber sur la première.
+  const [pickedStepIdx, setPickedStepIdx] = useState<number | null>(null);
   const [showReplacerModal, setShowReplacerModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
 
@@ -244,8 +247,14 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   const safeStepIndex = Math.min(currentStepIndex, Math.max(0, steps.length - 1));
   const currentStep = steps[safeStepIndex] || steps[0];
 
-  const currentExercise = exercises[currentStep?.exerciseIndex ?? 0] || exercises[0];
-  const activeSet = currentExercise?.sets[currentStep?.setIndex ?? 0] || currentExercise?.sets[0];
+  // Série affichée : celle qu'on a explicitement choisie dans la liste, sinon
+  // l'étape courante. Le choix survit à la validation (la série reste à
+  // l'écran, avec son crochet vert) au lieu de sauter à la première série.
+  const activeStepIndex = pickedStepIdx !== null && steps[pickedStepIdx] ? pickedStepIdx : safeStepIndex;
+  const shownStep = steps[activeStepIndex] || currentStep;
+
+  const currentExercise = exercises[shownStep?.exerciseIndex ?? 0] || exercises[0];
+  const activeSet = currentExercise?.sets[shownStep?.setIndex ?? 0] || currentExercise?.sets[0];
 
   // Global elapsed timer interval — ancré sur l'horloge murale : en arrière-plan
   // le navigateur suspend les timers, mais au retour on rattrape le temps réel.
@@ -348,13 +357,13 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   // Weight auto-propagation: when user updates weight on an exercise, propagate to uncompleted sets
   const propagateWeightToUpcomingSets = (newWeight: number) => {
     const updated = [...exercises];
-    const targetEx = updated[currentStep.exerciseIndex];
+    const targetEx = updated[shownStep.exerciseIndex];
     targetEx.sets.forEach((s, idx) => {
-      if (idx === currentStep.setIndex) {
+      if (idx === shownStep.setIndex) {
         // Série courante : toujours modifiable (validée = correction d'un fait,
         // non validée = préparation de la série à venir).
         s.weight = newWeight;
-      } else if (idx > currentStep.setIndex && !s.completed) {
+      } else if (idx > shownStep.setIndex && !s.completed) {
         // On transmet TOUJOURS aux séries suivantes non validées — même si on
         // vient de corriger une série validée (« j'ai passé de 12 à 16 kg »).
         s.weight = newWeight;
@@ -366,14 +375,14 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   // Validate the current focused set
   const handleCompleteCurrentSet = () => {
     const updated = [...exercises];
-    const targetSet = updated[currentStep.exerciseIndex].sets[currentStep.setIndex];
+    const targetSet = updated[shownStep.exerciseIndex].sets[shownStep.setIndex];
     targetSet.completed = true;
     targetSet.completedAt = Date.now();
 
     // Propagate the used weight to remaining sets of this exercise
     const currentWeight = targetSet.weight;
-    updated[currentStep.exerciseIndex].sets.forEach((s, idx) => {
-      if (idx > currentStep.setIndex && !s.completed) {
+    updated[shownStep.exerciseIndex].sets.forEach((s, idx) => {
+      if (idx > shownStep.setIndex && !s.completed) {
         s.weight = currentWeight;
       }
     });
@@ -382,7 +391,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
     soundEngine.playSetCompletedSound();
 
     if (autoStartRest) {
-      const duration = currentStep.recommendedRestSeconds || 60;
+      const duration = shownStep.recommendedRestSeconds || 60;
       setRestTotalDuration(duration);
       restEndsAtRef.current = Date.now() + duration * 1000;
       lastBeepRef.current = -1;
@@ -398,9 +407,9 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   // Switch execution mode on current exercise
   const handleChangeExerciseMode = (newMode: ExerciseExecutionMode) => {
     const updated = [...exercises];
-    updated[currentStep.exerciseIndex].executionMode = newMode;
-    if (newMode === 'superset' && !updated[currentStep.exerciseIndex].supersetGroup) {
-      updated[currentStep.exerciseIndex].supersetGroup = 'Superset 1';
+    updated[shownStep.exerciseIndex].executionMode = newMode;
+    if (newMode === 'superset' && !updated[shownStep.exerciseIndex].supersetGroup) {
+      updated[shownStep.exerciseIndex].supersetGroup = 'Superset 1';
     }
     onUpdateExercises(updated);
   };
@@ -418,14 +427,14 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
 
   const handleUpdateReps = (delta: number) => {
     const updated = [...exercises];
-    const s = updated[currentStep.exerciseIndex].sets[currentStep.setIndex];
+    const s = updated[shownStep.exerciseIndex].sets[shownStep.setIndex];
     s.reps = Math.max(1, s.reps + delta);
     onUpdateExercises(updated);
   };
 
   /** Ajoute une série à l'exercice courant (le nombre prescrit n'est qu'un départ). */
   const handleAddSet = () => {
-    const idx = currentStep.exerciseIndex;
+    const idx = shownStep.exerciseIndex;
     const updated = [...exercises];
     const ex = { ...updated[idx] };
     const last = ex.sets[ex.sets.length - 1];
@@ -446,7 +455,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
 
   /** Retire la dernière série, seulement si elle n'a pas été validée. */
   const handleRemoveLastSet = () => {
-    const idx = currentStep.exerciseIndex;
+    const idx = shownStep.exerciseIndex;
     const updated = [...exercises];
     const ex = { ...updated[idx] };
     if (ex.sets.length <= 1) return;
@@ -458,15 +467,15 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
 
   const handleManualRepsChange = (val: number) => {
     const updated = [...exercises];
-    updated[currentStep.exerciseIndex].sets[currentStep.setIndex].reps = Math.max(1, val);
+    updated[shownStep.exerciseIndex].sets[shownStep.setIndex].reps = Math.max(1, val);
     onUpdateExercises(updated);
   };
 
   const handleReplaceExercise = (newExDef: ExerciseDefinition) => {
     const updated = [...exercises];
-    const current = updated[currentStep.exerciseIndex];
+    const current = updated[shownStep.exerciseIndex];
 
-    updated[currentStep.exerciseIndex] = {
+    updated[shownStep.exerciseIndex] = {
       ...current,
       exerciseId: newExDef.id,
       name: newExDef.name,
@@ -668,8 +677,8 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f47b20]/20 border border-[#f47b20]/40 text-[#f47b20] text-xs font-bold uppercase tracking-wider">
               <Flame className="w-4 h-4" />
               <span>
-                {currentStep?.mode === 'superset'
-                  ? currentStep.isLastInSupersetRound
+                {shownStep?.mode === 'superset'
+                  ? shownStep.isLastInSupersetRound
                     ? 'Repos de fin de superset'
                     : 'Transition superset'
                   : 'Temps de repos'}
@@ -682,7 +691,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                 {formatTime(restSecondsLeft)}
               </div>
               <p className="text-xs text-slate-400 mt-2 font-medium">
-                {currentStep?.mode === 'superset' && !currentStep.isLastInSupersetRound
+                {shownStep?.mode === 'superset' && !shownStep.isLastInSupersetRound
                   ? 'Enchaînez sans attendre sur le deuxième exercice du superset'
                   : 'Respirez profondément et préparez-vous pour l\'effort suivant'}
               </p>
@@ -746,40 +755,40 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
             {/* Exercise Header & Superset Grouping Badge */}
             <div className="text-center space-y-1">
               <div className="flex items-center justify-center gap-2 flex-wrap">
-                {currentStep?.mode === 'superset' && (
+                {shownStep?.mode === 'superset' && (
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#f47b20] text-white uppercase tracking-wider flex items-center gap-1 shadow-sm">
                     <Repeat className="w-3 h-3" />
-                    <span>{currentStep.supersetGroup || 'Superset'} (Alterné)</span>
+                    <span>{shownStep.supersetGroup || 'Superset'} (Alterné)</span>
                   </span>
                 )}
 
-                {currentStep?.mode === 'drop_set' && (
+                {shownStep?.mode === 'drop_set' && (
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white uppercase tracking-wider flex items-center gap-1 shadow-sm">
                     <Zap className="w-3 h-3" />
                     <span>Drop Set (Dégressif)</span>
                   </span>
                 )}
 
-                {currentStep?.mode === 'ordinaire' && (
+                {shownStep?.mode === 'ordinaire' && (
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#16223b] text-slate-300 border border-[#233556] uppercase">
                     Ordinaire
                   </span>
                 )}
 
                 <span className="text-xs text-slate-400 font-mono">
-                  Étape {currentStepIndex + 1}/{steps.length}
+                  Étape {activeStepIndex + 1}/{steps.length}
                 </span>
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                {currentStep?.exerciseName}
+                {shownStep?.exerciseName}
               </h2>
 
               <p className="text-xs text-slate-400">
-                {currentStep?.targetMuscle} • Repos suggéré : {currentStep?.recommendedRestSeconds}s
-                {currentStep?.partnerExerciseName && (
+                {shownStep?.targetMuscle} • Repos suggéré : {shownStep?.recommendedRestSeconds}s
+                {shownStep?.partnerExerciseName && (
                   <span className="text-slate-300 font-medium block mt-0.5">
-                    Couplé avec : <strong className="text-[#f47b20]">{currentStep.partnerExerciseName}</strong>
+                    Couplé avec : <strong className="text-[#f47b20]">{shownStep.partnerExerciseName}</strong>
                   </span>
                 )}
               </p>
@@ -788,7 +797,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
             {/* Set Ribbon for this exercise */}
             <div className="flex items-center justify-center gap-1.5 flex-wrap">
               {currentExercise.sets.map((set, sIdx) => {
-                const isCurrent = sIdx === currentStep.setIndex;
+                const isCurrent = sIdx === shownStep.setIndex;
                 const isDone = set.completed;
 
                 return (
@@ -835,12 +844,12 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
               <div className="flex items-center justify-between border-b border-[#233556] pb-2.5">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#f47b20] whitespace-nowrap">
-                    Série {currentStep?.setNumber || 1}/{currentStep?.totalSetsOfExercise}
+                    Série {shownStep?.setNumber || 1}/{shownStep?.totalSetsOfExercise}
                   </span>
 
                   {/* Mode switcher trigger */}
                   <select
-                    value={currentStep?.mode || 'ordinaire'}
+                    value={shownStep?.mode || 'ordinaire'}
                     onChange={(e) => handleChangeExerciseMode(e.target.value as any)}
                     className="text-[10px] bg-[#0a0f1d] border border-[#233556] rounded-lg px-2 py-0.5 text-slate-300 focus:outline-none"
                   >
@@ -985,17 +994,17 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                 className="w-full py-4 px-4 rounded-2xl font-black text-sm bg-gradient-to-r from-[#f47b20] to-[#ff9f4d] hover:from-[#e06810] hover:to-[#f47b20] text-white shadow-xl shadow-[#f47b20]/25 transition flex items-center justify-center gap-2"
               >
                 <Check className="w-5 h-5 stroke-[3]" />
-                <span>Valider la série {currentStep?.setNumber}</span>
+                <span>Valider la série {shownStep?.setNumber}</span>
               </button>
             </div>
 
             {/* Exercise Visual & Execution Advice */}
             <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-3 flex items-start gap-3 text-xs">
               <ExerciseVisual
-                iconKey={currentStep?.iconKey}
-                exerciseName={currentStep?.exerciseName}
-                category={currentStep?.category}
-                targetMuscle={currentStep?.targetMuscle}
+                iconKey={shownStep?.iconKey}
+                exerciseName={shownStep?.exerciseName}
+                category={shownStep?.category}
+                targetMuscle={shownStep?.targetMuscle}
                 compact
                 className="w-24 h-20 shrink-0"
               />
@@ -1004,11 +1013,11 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                   Conseil d'exécution
                 </span>
                 <p className="text-[11px] text-slate-400 leading-relaxed">
-                  {currentStep?.description}
+                  {shownStep?.description}
                 </p>
-                {currentStep?.tips && (
+                {shownStep?.tips && (
                   <p className="text-[10px] text-[#f47b20] italic">
-                    💡 {currentStep.tips}
+                    💡 {shownStep.tips}
                   </p>
                 )}
               </div>
@@ -1072,6 +1081,9 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                 const isCurrent = stIdx === currentStepIndex;
                 const setObj = exercises[st.exerciseIndex]?.sets[st.setIndex];
                 const isDone = setObj?.completed;
+                // La vue garde la série qu'on a cliquée (même si elle est déjà
+                // faite) au lieu de sauter à la première série de l'exercice.
+                const picked = stIdx === pickedStepIdx;
 
                 return (
                   <div
@@ -1081,10 +1093,11 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                       // l'écran de repos le temps d'éditer la série.
                       if (isRestMode) setRestHidden(true);
                       setCurrentStepIndex(stIdx);
+                      setPickedStepIdx(stIdx);
                       setShowOverview(false);
                     }}
                     className={`p-2.5 rounded-xl border text-xs cursor-pointer transition flex items-center justify-between ${
-                      isCurrent
+                      picked
                         ? 'bg-[#18253d] border-[#f47b20]'
                         : isDone
                         ? 'bg-[#0d1424] border-emerald-500/30 text-emerald-300'
