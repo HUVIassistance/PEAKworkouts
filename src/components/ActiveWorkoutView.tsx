@@ -122,6 +122,9 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   // laisser éditer une série (retour possible via la pastille flottante).
   const [restHidden, setRestHidden] = useState(false);
   const [restSecondsLeft, setRestSecondsLeft] = useState(0);
+  // Décompte de clôture : après la toute dernière série, on n'impose pas un
+  // repos complet — juste quelques secondes avant l'écran de fin.
+  const [isFinalCountdown, setIsFinalCountdown] = useState(false);
   // Échéance absolue du repos : la source de vérité, pour survivre à une mise
   // en arrière-plan de l'app (les timers y sont suspendus).
   const restEndsAtRef = useRef<number>(0);
@@ -319,6 +322,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   const advanceToNextStep = () => {
     cancelRestAlerts();
     setIsRestMode(false);
+    setIsFinalCountdown(false);
     // On repart en navigation normale : la série « épinglée » (choisie dans la
     // liste) ne doit pas rester affichée pour toujours.
     setPickedStepIdx(null);
@@ -397,7 +401,11 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
     setPickedStepIdx(null);
 
     if (autoStartRest) {
-      const duration = shownStep.recommendedRestSeconds || 60;
+      // Dernière série du dernier exercice : inutile d'imposer un repos complet,
+      // il ne reste plus rien à préparer. Petit décompte de clôture.
+      const isFinalSet = activeStepIndex >= steps.length - 1;
+      const duration = isFinalSet ? 15 : shownStep.recommendedRestSeconds || 60;
+      setIsFinalCountdown(isFinalSet);
       setRestTotalDuration(duration);
       restEndsAtRef.current = Date.now() + duration * 1000;
       lastBeepRef.current = -1;
@@ -683,7 +691,9 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f47b20]/20 border border-[#f47b20]/40 text-[#f47b20] text-xs font-bold uppercase tracking-wider">
               <Flame className="w-4 h-4" />
               <span>
-                {shownStep?.mode === 'superset'
+                {isFinalCountdown
+                  ? 'Dernière série — fin de la séance'
+                  : shownStep?.mode === 'superset'
                   ? shownStep.isLastInSupersetRound
                     ? 'Repos de fin de superset'
                     : 'Transition superset'
@@ -697,13 +707,16 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                 {formatTime(restSecondsLeft)}
               </div>
               <p className="text-xs text-slate-400 mt-2 font-medium">
-                {shownStep?.mode === 'superset' && !shownStep.isLastInSupersetRound
+                {isFinalCountdown
+                  ? 'Ton entraînement se termine dans quelques secondes'
+                  : shownStep?.mode === 'superset' && !shownStep.isLastInSupersetRound
                   ? 'Enchaînez sans attendre sur le deuxième exercice du superset'
                   : 'Respirez profondément et préparez-vous pour l\'effort suivant'}
               </p>
             </div>
 
-            {/* What's Coming Next Box */}
+            {/* What's Coming Next Box — masquée sur le décompte de clôture */}
+            {!isFinalCountdown && (
             <div className="bg-[#0a0f1d] border border-[#233556] rounded-2xl p-4 text-left">
               <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-0.5">
                 À suivre immédiatement :
@@ -719,6 +732,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                 <ArrowRight className="w-4 h-4 text-slate-500 shrink-0" />
               </div>
             </div>
+            )}
 
             {/* Rest controls */}
             <div className="flex items-center justify-center gap-2 pt-1">
@@ -749,7 +763,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                 onClick={advanceToNextStep}
                 className="flex-1 py-3 px-4 rounded-xl text-xs font-bold bg-[#f47b20] hover:bg-[#e06810] text-white shadow-lg shadow-[#f47b20]/30 transition flex items-center justify-center gap-2"
               >
-                <span>Je suis prêt / Suivant</span>
+                <span>{isFinalCountdown ? 'Terminer la séance' : 'Je suis prêt / Suivant'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
