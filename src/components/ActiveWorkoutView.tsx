@@ -319,6 +319,9 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   const advanceToNextStep = () => {
     cancelRestAlerts();
     setIsRestMode(false);
+    // On repart en navigation normale : la série « épinglée » (choisie dans la
+    // liste) ne doit pas rester affichée pour toujours.
+    setPickedStepIdx(null);
     if (currentStepIndex < steps.length - 1) {
       setCurrentStepIndex(currentStepIndex + 1);
     } else {
@@ -389,6 +392,9 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
 
     onUpdateExercises(updated);
     soundEngine.playSetCompletedSound();
+    // La série validée est désormais suivie par l'étape courante : on retire
+    // l'épinglage pour que le repos puis « Suivant » avancent normalement.
+    setPickedStepIdx(null);
 
     if (autoStartRest) {
       const duration = shownStep.recommendedRestSeconds || 60;
@@ -1028,7 +1034,10 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
               <button
                 type="button"
                 disabled={currentStepIndex === 0}
-                onClick={() => setCurrentStepIndex(Math.max(0, currentStepIndex - 1))}
+                onClick={() => {
+                  setPickedStepIdx(null);
+                  setCurrentStepIndex(Math.max(0, currentStepIndex - 1));
+                }}
                 className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#111a2e] border border-[#233556] text-slate-300 disabled:opacity-40 transition flex items-center gap-1"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -1050,7 +1059,10 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
               <button
                 type="button"
                 disabled={currentStepIndex === steps.length - 1}
-                onClick={() => setCurrentStepIndex(Math.min(steps.length - 1, currentStepIndex + 1))}
+                onClick={() => {
+                  setPickedStepIdx(null);
+                  setCurrentStepIndex(Math.min(steps.length - 1, currentStepIndex + 1));
+                }}
                 className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#111a2e] border border-[#233556] text-slate-300 disabled:opacity-40 transition flex items-center gap-1"
               >
                 <span>Suivant</span>
