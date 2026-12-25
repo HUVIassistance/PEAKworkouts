@@ -22,8 +22,13 @@
   --radius: 14px;      /* cartes */
   --radius-sm: 10px;   /* contrôles */
 
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace, ui-monospace;
+  /* ATTENTION : ne jamais nommer une variable `--font-sans` ou `--font-mono` ici.
+     Tailwind v4 définit déjà ces deux noms dans son @theme et les réémet APRÈS
+     ce fichier : sa valeur gagnait et l'app retombait sur la police système
+     (texte plus large aux graisses 800/900 -> pastilles et cartes débordaient).
+     D'où `--font-body` / `--font-numbers`, qui n'appartiennent qu'à nous. */
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-numbers: 'JetBrains Mono', monospace, ui-monospace;
 
   --duration: 150ms;                          /* au-delà de 200 ms, ça lit « mou » */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);     /* départ franc, arrivée douce */
