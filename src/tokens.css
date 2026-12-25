@@ -1,0 +1,30 @@
+/* Design tokens PEAK — le seul endroit où les VALEURS du thème vivent.
+   Même contrat que HUVI Hub (Atrium) : un composant ne lit jamais une couleur
+   en dur, il lit un rôle (--color-card, --color-border…). Changer une valeur
+   ici change l'app entière ; la structure des écrans, elle, ne bouge pas.
+   Règle : aucune couleur écrite directement dans un composant. */
+:root {
+  --color-background: #0c1220;
+  --color-foreground: #f1f5f9;
+  --color-card: rgba(22, 34, 59, 0.72);   /* surface translucide : la carte est POSÉE sur la page */
+  --color-card-solid: #111a2e;
+  --color-muted: #0f172a;
+  --color-muted-foreground: #94a3b8;
+  --color-border: rgba(148, 163, 184, 0.16);      /* arête en alpha : capte ce qui est derrière */
+  --color-border-strong: #233556;
+  --color-primary: #f47b20;
+  --color-primary-hover: #e06810;
+  --color-primary-foreground: #ffffff;
+  --color-ring: rgba(244, 123, 32, 0.55);         /* état actif / survol */
+  --color-success: #34d399;
+  --color-destructive: #ef4444;
+
+  --radius: 14px;      /* cartes */
+  --radius-sm: 10px;   /* contrôles */
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace, ui-monospace;
+
+  --duration: 150ms;                          /* au-delà de 200 ms, ça lit « mou » */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);     /* départ franc, arrivée douce */
+}

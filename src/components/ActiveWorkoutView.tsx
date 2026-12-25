@@ -648,7 +648,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
           <div className="space-y-1.5 pt-0.5">
             <div className="flex items-center justify-between text-sm font-bold gap-2">
               <span className="text-white flex items-center gap-1.5 min-w-0">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#f47b20] animate-pulse shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#f47b20] shrink-0" />
                 <span className="truncate">
                   Étape <span className="text-[#f47b20] font-black font-mono">{currentStepIndex + 1}</span> / {totalStepsCount}
                   <span className="text-slate-400 font-medium"> · {completedStepsCount} validée{completedStepsCount > 1 ? 's' : ''}</span>
@@ -662,7 +662,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
             {/* Glowing progress bar */}
             <div className="w-full h-3.5 bg-[#0a0f1d] rounded-full overflow-hidden border border-[#233556] p-0.5 shadow-inner">
               <div
-                className="h-full bg-gradient-to-r from-[#e06810] via-[#f47b20] to-[#ffaa5c] rounded-full transition-all duration-300 shadow-[0_0_12px_rgba(244,123,32,0.8)]"
+                className="h-full bg-gradient-to-r from-[#e06810] via-[#f47b20] to-[#ffaa5c] rounded-full transition-[width] duration-200"
                 style={{ width: `${percentDone}%` }}
               />
             </div>
@@ -1019,7 +1019,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
             </div>
 
             {/* Exercise Visual & Execution Advice */}
-            <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-3 flex items-start gap-3 text-xs">
+            <div className="pk-card p-3 flex items-start gap-3 text-xs">
               <ExerciseVisual
                 iconKey={shownStep?.iconKey}
                 exerciseName={shownStep?.exerciseName}
@@ -1090,7 +1090,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
       {/* OVERVIEW DRAWER */}
       {showOverview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-[#111a2e] border border-[#233556] rounded-2xl max-w-md w-full p-5 shadow-2xl relative max-h-[85vh] flex flex-col space-y-3">
+          <div className="pk-card max-w-md w-full p-5 shadow-2xl relative max-h-[85vh] flex flex-col space-y-3">
             <div className="flex items-center justify-between pb-2 border-b border-[#233556]">
               <h3 className="text-sm font-bold text-white">Vue d'ensemble des séries et étapes</h3>
               <button
@@ -1200,7 +1200,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
       {/* EXERCISE REPLACER MODAL */}
       {showReplacerModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-[#111a2e] border border-[#233556] rounded-2xl max-w-md w-full p-5 shadow-2xl relative space-y-3 max-h-[85vh] flex flex-col">
+          <div className="pk-card max-w-md w-full p-5 shadow-2xl relative space-y-3 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between pb-2 border-b border-[#233556]">
               <h3 className="text-sm font-bold text-white">
                 Remplacer {currentStep?.exerciseName}

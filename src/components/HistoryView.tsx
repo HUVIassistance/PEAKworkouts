@@ -88,7 +88,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   return (
     <div className="space-y-4 max-w-4xl mx-auto">
       {/* Top Banner and Actions */}
-      <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="pk-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-[#f47b20]" />
@@ -150,7 +150,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             return (
               <div
                 key={log.id}
-                className="bg-[#111a2e] border border-[#233556] rounded-2xl overflow-hidden transition shadow-sm hover:border-slate-600"
+                className="pk-card pk-card-tap overflow-hidden"
               >
                 {/* Header row */}
                 <div
@@ -284,7 +284,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             );
           })
         ) : (
-          <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-8 text-center text-xs text-slate-400 space-y-1">
+          <div className="pk-card p-8 text-center text-xs text-slate-400 space-y-1">
             <p>Aucune séance enregistrée dans le journal.</p>
             <p className="text-slate-500">
               Lancez un workout pour commencer à archiver vos séances quotidiennes !

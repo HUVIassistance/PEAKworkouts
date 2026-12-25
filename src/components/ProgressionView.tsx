@@ -193,7 +193,7 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
       </div>
 
       {/* SECTION 1: FREQUENCY & PERIOD ANALYSIS */}
-      <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="pk-card p-4 space-y-3">
         <div className="flex items-center justify-between gap-3 border-b border-[#233556] pb-2">
           <div className="flex items-center gap-2 min-w-0">
             <Calendar className="w-4 h-4 text-[#f47b20] shrink-0" />
@@ -250,7 +250,7 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
       </div>
 
       {/* SECTION 2: PERCENTAGE WEIGHT PROGRESSION (AUGMENTATION DES CHARGES EN %) */}
-      <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="pk-card p-4 space-y-3">
         <div className="flex items-center justify-between border-b border-[#233556] pb-2">
           <div className="flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-[#f47b20]" />
@@ -301,7 +301,7 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
       </div>
 
       {/* SECTION 3: VOLUME EVOLUTION CHART */}
-      <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="pk-card p-4 space-y-3">
         <div className="flex items-center justify-between border-b border-[#233556] pb-2">
           <div className="flex items-center gap-2">
             <BarChart2 className="w-4 h-4 text-[#f47b20]" />
@@ -325,7 +325,7 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
                       {session.totalVolumeKg}kg
                     </span>
                     <div
-                      className="w-full bg-[#18253d] group-hover:bg-[#f47b20] border border-[#233556] group-hover:border-[#f47b20] rounded-t-lg transition-all duration-200 relative"
+                      className="w-full bg-[#18253d] group-hover:bg-[#f47b20] border border-[#233556] group-hover:border-[#f47b20] rounded-t-lg transition-colors duration-150 relative"
                       style={{ height: `${heightPercent}%` }}
                     />
                     <span className="text-[10px] text-slate-500 font-mono truncate max-w-[50px]">
@@ -344,7 +344,7 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
       </div>
 
       {/* SECTION 4: MUSCLE GROUP DISTRIBUTION */}
-      <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="pk-card p-4 space-y-3">
         <div className="flex items-center justify-between border-b border-[#233556] pb-2">
           <div className="flex items-center gap-2">
             <PieChart className="w-4 h-4 text-[#f47b20]" />
@@ -385,7 +385,7 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
       </div>
 
       {/* SECTION 5: PERSONAL RECORDS (PR) TABLE */}
-      <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="pk-card p-4 space-y-3">
         <div className="flex items-center justify-between border-b border-[#233556] pb-2">
           <div className="flex items-center gap-2">
             <Trophy className="w-4 h-4 text-amber-400" />

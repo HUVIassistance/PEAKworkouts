@@ -487,7 +487,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onStartRoutine(todayPlan.routine || seanceA, todayDateStr)}
-                    className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#f47b20] to-[#ff9f4d] hover:from-[#e06810] hover:to-[#f47b20] text-white font-black text-sm shadow-lg shadow-[#f47b20]/25 transition flex items-center justify-center gap-2 group-hover:scale-105 transform duration-150"
+                    className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-[#f47b20] to-[#ff9f4d] hover:from-[#e06810] hover:to-[#f47b20] text-white font-black text-sm transition flex items-center justify-center gap-2"
                   >
                     <Play className="w-4 h-4 fill-current" />
                     <span>Lancer le workout</span>
@@ -578,7 +578,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* Streak card */}
         <div
           onClick={() => onNavigateTab('progression')}
-          className="bg-[#111a2e] border border-[#233556] hover:border-slate-600 rounded-2xl p-4 shadow-sm cursor-pointer transition flex items-center justify-between"
+          className="pk-card pk-card-tap p-4 flex items-center justify-between"
         >
           <div className="space-y-1">
             <span className="text-[10px] uppercase font-bold text-slate-400 block">
@@ -609,7 +609,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* Nutrition snapshot card */}
         <div
           onClick={() => onNavigateTab('nutrition')}
-          className="bg-[#111a2e] border border-[#233556] hover:border-slate-600 rounded-2xl p-4 shadow-sm cursor-pointer transition flex items-center justify-between"
+          className="pk-card pk-card-tap p-4 flex items-center justify-between"
         >
           <div className="space-y-1">
             <span className="text-[10px] uppercase font-bold text-slate-400 block">
@@ -631,7 +631,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         {/* PR snapshot card */}
         <div
           onClick={() => onNavigateTab('progression')}
-          className="bg-[#111a2e] border border-[#233556] hover:border-slate-600 rounded-2xl p-4 shadow-sm cursor-pointer transition flex items-center justify-between"
+          className="pk-card pk-card-tap p-4 flex items-center justify-between"
         >
           <div className="space-y-1">
             <span className="text-[10px] uppercase font-bold text-slate-400 block">
@@ -651,7 +651,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </div>
 
       {/* ATHLETE RECOVERY & SYNC BUTTON */}
-      <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="pk-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
             <Footprints className="w-4 h-4" />

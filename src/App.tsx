@@ -464,7 +464,7 @@ export default function App() {
                   onClick={() => setIsActiveWorkoutOpen(true)}
                   className="flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 transition text-xs font-semibold"
                 >
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
                   <span className="truncate max-w-[140px] sm:max-w-[200px]">
                     Séance en cours ({activeCompletedSetsCount}/{activeTotalSetsCount})
                   </span>

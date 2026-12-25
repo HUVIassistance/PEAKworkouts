@@ -209,7 +209,7 @@ export const RoutinesView: React.FC<RoutinesViewProps> = ({
     return (
       <div
         key={routine.id}
-        className="bg-[#111a2e] border border-[#233556] hover:border-slate-600 rounded-2xl overflow-hidden transition shadow-sm"
+        className="pk-card pk-card-tap overflow-hidden"
       >
         <div className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
@@ -410,7 +410,7 @@ export const RoutinesView: React.FC<RoutinesViewProps> = ({
       {/* VIEW MODE 1: ACTIVE PROGRAM WITH DIRECT PROGRAM SWITCHER */}
       {viewMode === 'active_program' && (
         <div className="space-y-4">
-          <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5 overflow-hidden w-full">
+          <div className="pk-card p-4 sm:p-5 space-y-3.5 overflow-hidden w-full">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
                 <div className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
@@ -469,7 +469,7 @@ export const RoutinesView: React.FC<RoutinesViewProps> = ({
             {activeProgramWorkouts.length > 0 ? (
               activeProgramWorkouts.map((routine) => renderWorkoutCard(routine))
             ) : (
-              <div className="py-8 text-center text-xs text-slate-400 space-y-2 bg-[#111a2e] border border-[#233556] rounded-2xl p-6">
+              <div className="pk-card py-8 text-center text-xs text-slate-400 space-y-2 p-6">
                 <p>Aucune séance n'est encore configurée dans ce programme.</p>
                 <button
                   type="button"
@@ -653,7 +653,7 @@ export const RoutinesView: React.FC<RoutinesViewProps> = ({
       {/* CREATE WORKOUT MODAL (ADD SEANCE TO PROGRAM) */}
       {showCreateWorkoutModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-[#111a2e] border border-[#233556] rounded-2xl max-w-lg w-full p-5 shadow-2xl relative space-y-4 my-8">
+          <div className="pk-card max-w-lg w-full p-5 shadow-2xl relative space-y-4 my-8">
             <div className="flex items-center justify-between pb-2 border-b border-[#233556]">
               <div className="flex items-center gap-2">
                 <Dumbbell className="w-4 h-4 text-[#f47b20]" />
@@ -933,7 +933,7 @@ export const RoutinesView: React.FC<RoutinesViewProps> = ({
       {/* CREATE PROGRAM MODAL */}
       {showCreateProgramModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-[#111a2e] border border-[#233556] rounded-2xl max-w-md w-full p-5 shadow-2xl relative space-y-4">
+          <div className="pk-card max-w-md w-full p-5 shadow-2xl relative space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#233556]">
               <div className="flex items-center gap-2">
                 <FolderPlus className="w-4 h-4 text-[#f47b20]" />

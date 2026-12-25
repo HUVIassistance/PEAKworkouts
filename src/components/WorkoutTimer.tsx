@@ -95,7 +95,7 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
           {isRestActive ? (
             <div className="flex items-center gap-2">
               <div className="flex flex-col">
-                <span className="text-[9px] uppercase tracking-wider text-[#f47b20] font-bold animate-pulse">Repos</span>
+                <span className="text-[9px] uppercase tracking-wider text-[#f47b20] font-bold">Repos</span>
                 <span className="font-mono-numbers text-xs font-black text-[#f47b20]">
                   {formatTime(restSecondsLeft)}
                 </span>
@@ -131,7 +131,7 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
   }
 
   return (
-    <div className="w-full bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-xl relative overflow-hidden">
+    <div className="pk-card w-full p-4 relative overflow-hidden">
       {isRestActive && (
         <div className="absolute inset-0 bg-radial from-[#f47b20]/10 via-transparent to-transparent pointer-events-none" />
       )}
@@ -191,19 +191,19 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
         </div>
 
         {/* Right: Rest Timer */}
-        <div className={`flex flex-col justify-center rounded-xl p-3 border transition-all ${
+        <div className={`flex flex-col justify-center rounded-xl p-3 border transition-colors ${
           isRestActive
             ? 'bg-[#152033] border-[#f47b20] shadow-[0_0_15px_rgba(244,123,32,0.2)]'
             : 'bg-[#0d1424] border-[#233556]'
         }`}>
           <div className="flex items-center justify-between mb-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5 text-slate-400">
-              <Flame className={`w-3.5 h-3.5 ${isRestActive ? 'text-[#f47b20] animate-bounce' : 'text-slate-500'}`} />
+              <Flame className={`w-3.5 h-3.5 ${isRestActive ? 'text-[#f47b20]' : 'text-slate-500'}`} />
               <span className={isRestActive ? 'text-white' : ''}>Chronomètre de repos</span>
             </span>
 
             {isRestActive && (
-              <span className="text-[10px] font-semibold text-[#f47b20] bg-[#f47b20]/15 px-2 py-0.5 rounded-full border border-[#f47b20]/30 animate-pulse">
+              <span className="text-[10px] font-semibold text-[#f47b20] bg-[#f47b20]/15 px-2 py-0.5 rounded-full border border-[#f47b20]/30">
                 Récupération
               </span>
             )}
@@ -275,7 +275,7 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
           {isRestActive && (
             <div className="w-full h-1.5 bg-slate-800 rounded-full mt-2 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#f47b20] to-[#ff9f4d] transition-all duration-300 ease-linear shadow-[0_0_8px_#f47b20]"
+                className="h-full bg-gradient-to-r from-[#f47b20] to-[#ff9f4d] transition-[width] duration-200 ease-linear"
                 style={{ width: `${100 - restPercent}%` }}
               />
             </div>

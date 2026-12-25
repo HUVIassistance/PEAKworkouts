@@ -1,28 +1,56 @@
+@import "./tokens.css";
 @import "tailwindcss";
 
 @layer base {
+  /* Les anciens noms --brand-* restent : ils pointent maintenant sur les tokens
+     (tokens.css). Personne ne perd sa classe, et une seule valeur à changer. */
   :root {
-    --brand-primary: #111a2e;
-    --brand-primary-dark: #0b1120;
-    --brand-primary-card: #16223b;
-    --brand-primary-border: #233556;
-    --brand-accent: #f47b20;
-    --brand-accent-hover: #e06810;
+    --brand-primary: var(--color-card-solid);
+    --brand-primary-dark: var(--color-background);
+    --brand-primary-card: var(--color-card-solid);
+    --brand-primary-border: var(--color-border-strong);
+    --brand-accent: var(--color-primary);
+    --brand-accent-hover: var(--color-primary-hover);
     --brand-accent-glow: rgba(244, 123, 32, 0.25);
   }
 
   body {
-    background-color: #0c1220;
-    color: #f1f5f9;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     margin: 0;
     padding: 0;
   }
 }
 
+/* ------------------------------------------------------------------- cartes
+   La recette vient de HUVI Hub (Atrium) : surface translucide posée sur la page,
+   arête en alpha (elle capte ce qui est derrière), AUCUNE ombre — sur du sombre
+   une ombre noire ne se voit pas, elle salit. Écrite hors @layer pour battre les
+   utilitaires Tailwind : le jour où une carte a un liseré, c'est ici et nulle part
+   ailleurs. Rien à écrire dans le composant à part `pk-card`. */
+.pk-card {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* Carte cliquable : une seule propriété change au survol (la bordure, pas une
+   ombre qui repeint), en 150 ms. */
+.pk-card-tap {
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+}
+.pk-card-tap:hover {
+  border-color: var(--color-ring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-card-tap { transition: none; }
+}
+
 .font-mono-numbers {
-  font-family: 'JetBrains Mono', monospace, ui-monospace;
+  font-family: var(--font-mono);
   font-feature-settings: "tnum" 1;
 }
 
@@ -32,27 +60,14 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: var(--color-muted);
 }
 ::-webkit-scrollbar-thumb {
-  background: #243556;
+  background: var(--color-border-strong);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #f47b20;
-}
-
-@keyframes pulseGlow {
-  0%, 100% {
-    box-shadow: 0 0 15px rgba(244, 123, 32, 0.35);
-  }
-  50% {
-    box-shadow: 0 0 30px rgba(244, 123, 32, 0.7);
-  }
-}
-
-.pulse-accent {
-  animation: pulseGlow 2s infinite ease-in-out;
+  background: var(--color-primary);
 }
 
 /* ------------------------------------------------------------------ mobile

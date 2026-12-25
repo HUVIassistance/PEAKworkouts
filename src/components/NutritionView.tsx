@@ -217,7 +217,7 @@ export const NutritionView: React.FC = () => {
   return (
     <div className="space-y-5 max-w-4xl mx-auto">
       {/* Header with Goals and Quick Edit */}
-      <div className="bg-[#111a2e] border border-[#233556] rounded-2xl p-4 shadow-sm space-y-4">
+      <div className="pk-card p-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -336,7 +336,7 @@ export const NutritionView: React.FC = () => {
             </div>
             <div className="w-full h-2 bg-[#16223b] rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#f47b20] to-[#ff9f4d] rounded-full transition-all"
+                className="h-full bg-gradient-to-r from-[#f47b20] to-[#ff9f4d] rounded-full transition-[width] duration-200"
                 style={{ width: `${calProgress}%` }}
               />
             </div>
@@ -355,7 +355,7 @@ export const NutritionView: React.FC = () => {
             </div>
             <div className="w-full h-2 bg-[#16223b] rounded-full overflow-hidden">
               <div
-                className="h-full bg-emerald-500 rounded-full transition-all"
+                className="h-full bg-emerald-500 rounded-full transition-[width] duration-200"
                 style={{ width: `${proteinProgress}%` }}
               />
             </div>
@@ -374,7 +374,7 @@ export const NutritionView: React.FC = () => {
             </div>
             <div className="w-full h-2 bg-[#16223b] rounded-full overflow-hidden">
               <div
-                className="h-full bg-amber-500 rounded-full transition-all"
+                className="h-full bg-amber-500 rounded-full transition-[width] duration-200"
                 style={{ width: `${carbsProgress}%` }}
               />
             </div>
@@ -393,7 +393,7 @@ export const NutritionView: React.FC = () => {
             </div>
             <div className="w-full h-2 bg-[#16223b] rounded-full overflow-hidden">
               <div
-                className="h-full bg-sky-500 rounded-full transition-all"
+                className="h-full bg-sky-500 rounded-full transition-[width] duration-200"
                 style={{ width: `${fatProgress}%` }}
               />
             </div>
@@ -416,7 +416,7 @@ export const NutritionView: React.FC = () => {
           return (
             <div
               key={meal.id}
-              className="bg-[#111a2e] border border-[#233556] rounded-2xl overflow-hidden shadow-sm"
+              className="pk-card overflow-hidden"
             >
               {/* Meal Header */}
               <div className="p-3.5 bg-[#142038] border-b border-[#233556] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -592,7 +592,7 @@ export const NutritionView: React.FC = () => {
       {/* ADD MEAL MODAL */}
       {showAddMealModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-[#111a2e] border border-[#233556] rounded-2xl max-w-sm w-full p-5 shadow-2xl relative space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div className="pk-card max-w-sm w-full p-5 shadow-2xl relative space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-2 border-b border-[#233556]">
               <div className="flex items-center gap-2">
                 <Utensils className="w-4 h-4 text-[#f47b20]" />
@@ -656,7 +656,7 @@ export const NutritionView: React.FC = () => {
       {/* Add Custom Food Modal */}
       {showAddFoodModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-[#111a2e] border border-[#233556] rounded-2xl max-w-md w-full p-5 shadow-2xl relative space-y-4">
+          <div className="pk-card max-w-md w-full p-5 shadow-2xl relative space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#233556]">
               <div className="flex items-center gap-2">
                 <Utensils className="w-4 h-4 text-[#f47b20]" />

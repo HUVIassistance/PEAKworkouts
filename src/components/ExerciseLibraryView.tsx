@@ -107,7 +107,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
           <div
             key={ex.id}
             onClick={() => setInspectExercise(ex)}
-            className="bg-[#111a2e] border border-[#233556] hover:border-slate-600 rounded-xl p-3.5 shadow-md hover:shadow-lg transition cursor-pointer flex flex-col justify-between space-y-2.5 group"
+            className="pk-card pk-card-tap p-3.5 flex flex-col justify-between space-y-2.5 group"
           >
             <ExerciseVisual
               iconKey={ex.iconKey}
@@ -149,7 +149,7 @@ export const ExerciseLibraryView: React.FC<ExerciseLibraryViewProps> = ({
       {/* Detail Inspection Modal */}
       {inspectExercise && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-[#111a2e] border border-[#233556] rounded-2xl max-w-md w-full p-5 shadow-2xl relative my-auto animate-in fade-in zoom-in-95 duration-150 space-y-3.5">
+          <div className="pk-card max-w-md w-full p-5 shadow-2xl relative my-auto animate-in fade-in zoom-in-95 duration-150 space-y-3.5">
             <button
               type="button"
               onClick={() => setInspectExercise(null)}
