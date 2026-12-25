@@ -133,9 +133,9 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
     <div className="space-y-5 max-w-4xl mx-auto">
       {/* Overview Cards Banner */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[#111a2e] border border-[#233556] rounded-xl p-3.5 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-[#f47b20] to-[#ff9f4d] flex items-center justify-center text-white shrink-0 shadow-sm">
-            <Flame className="w-5 h-5" />
+        <div className="bg-[#111a2e] border border-[#233556] rounded-xl p-3 flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-[#f47b20] to-[#ff9f4d] flex items-center justify-center text-white shrink-0 shadow-sm">
+            <Flame className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <span className="text-[10px] uppercase font-semibold text-slate-400 block">
@@ -145,8 +145,8 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
               <span className="font-mono-numbers text-xl font-bold text-white">{streak}</span>
               <span className="text-[11px] text-slate-400">jours</span>
             </div>
-            <span className="text-[10px] font-semibold text-[#f47b20] block pt-0.5 truncate">
-              {isMilestone(streak) ? `Palier ${streak} jours 🎉` : `Prochain : ${nextMilestone(streak)} j`}
+            <span className="text-[10px] font-semibold text-[#f47b20] block pt-0.5 whitespace-nowrap">
+              {isMilestone(streak) ? `Palier ${streak} j 🎉` : `Prochain : ${nextMilestone(streak)} j`}
             </span>
           </div>
         </div>
