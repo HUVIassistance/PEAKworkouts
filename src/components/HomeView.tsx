@@ -535,7 +535,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               }`}
             >
               <div>
-                <span className={`text-[10px] font-bold uppercase block ${day.isToday ? 'text-[#f47b20]' : 'text-slate-400'}`}>
+                <span className={`text-[10px] font-bold uppercase block tracking-tight ${day.isToday ? 'text-[#f47b20]' : 'text-slate-400'}`}>
                   {day.dayShort}
                 </span>
                 <span className="font-mono text-xs sm:text-sm font-bold text-white block mt-0.5">

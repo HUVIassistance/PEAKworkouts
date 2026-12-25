@@ -435,7 +435,7 @@ export const RoutinesView: React.FC<RoutinesViewProps> = ({
                 <select
                   value={activeProgramId}
                   onChange={(e) => onSelectActiveProgram(e.target.value)}
-                  className="bg-[#16223b] border border-[#233556] hover:border-[#f47b20] text-xs font-semibold text-white px-3 py-1.5 rounded-xl focus:outline-none transition cursor-pointer flex-1 sm:flex-none max-w-full sm:max-w-[240px] truncate"
+                  className="bg-[#16223b] border border-[#233556] hover:border-[#f47b20] text-xs font-semibold text-white px-3 py-1.5 rounded-xl focus:outline-none transition cursor-pointer flex-1 min-w-0 sm:flex-none max-w-full sm:max-w-[240px] truncate"
                 >
                   {programs.map((p) => (
                     <option key={p.id} value={p.id}>
