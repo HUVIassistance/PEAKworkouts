@@ -327,12 +327,15 @@ export const NutritionView: React.FC = () => {
         {/* Macro Progress Bars */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
           {/* Calories */}
-          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400 font-semibold text-[11px]">Calories</span>
-              <span className="font-mono text-white font-bold text-xs">
-                {totalCalories} / {plan.targetCalories}
+          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3.5 space-y-2 min-w-0">
+            <span className="text-[10px] uppercase tracking-wider font-bold text-slate-400 block">
+              Calories
+            </span>
+            <div className="flex items-baseline gap-1 whitespace-nowrap">
+              <span className="font-mono-numbers text-lg font-black text-white leading-none">
+                {totalCalories}
               </span>
+              <span className="font-mono-numbers text-[11px] text-slate-500">/ {plan.targetCalories}</span>
             </div>
             <div className="w-full h-2 bg-[#16223b] rounded-full overflow-hidden">
               <div
@@ -346,12 +349,15 @@ export const NutritionView: React.FC = () => {
           </div>
 
           {/* Protéines */}
-          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-emerald-400 font-semibold text-[11px]">Protéines</span>
-              <span className="font-mono text-white font-bold text-xs">
-                {totalProtein}g / {plan.targetProtein}g
+          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3.5 space-y-2 min-w-0">
+            <span className="text-[10px] uppercase tracking-wider font-bold text-emerald-400 block">
+              Protéines
+            </span>
+            <div className="flex items-baseline gap-1 whitespace-nowrap">
+              <span className="font-mono-numbers text-lg font-black text-white leading-none">
+                {totalProtein}g
               </span>
+              <span className="font-mono-numbers text-[11px] text-slate-500">/ {plan.targetProtein}g</span>
             </div>
             <div className="w-full h-2 bg-[#16223b] rounded-full overflow-hidden">
               <div
@@ -365,12 +371,15 @@ export const NutritionView: React.FC = () => {
           </div>
 
           {/* Glucides */}
-          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-amber-400 font-semibold text-[11px]">Glucides</span>
-              <span className="font-mono text-white font-bold text-xs">
-                {totalCarbs}g / {plan.targetCarbs}g
+          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3.5 space-y-2 min-w-0">
+            <span className="text-[10px] uppercase tracking-wider font-bold text-amber-400 block">
+              Glucides
+            </span>
+            <div className="flex items-baseline gap-1 whitespace-nowrap">
+              <span className="font-mono-numbers text-lg font-black text-white leading-none">
+                {totalCarbs}g
               </span>
+              <span className="font-mono-numbers text-[11px] text-slate-500">/ {plan.targetCarbs}g</span>
             </div>
             <div className="w-full h-2 bg-[#16223b] rounded-full overflow-hidden">
               <div
@@ -384,12 +393,15 @@ export const NutritionView: React.FC = () => {
           </div>
 
           {/* Lipides */}
-          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-sky-400 font-semibold text-[11px]">Lipides</span>
-              <span className="font-mono text-white font-bold text-xs">
-                {totalFat}g / {plan.targetFat}g
+          <div className="bg-[#0d1424] border border-[#233556] rounded-xl p-3.5 space-y-2 min-w-0">
+            <span className="text-[10px] uppercase tracking-wider font-bold text-sky-400 block">
+              Lipides
+            </span>
+            <div className="flex items-baseline gap-1 whitespace-nowrap">
+              <span className="font-mono-numbers text-lg font-black text-white leading-none">
+                {totalFat}g
               </span>
+              <span className="font-mono-numbers text-[11px] text-slate-500">/ {plan.targetFat}g</span>
             </div>
             <div className="w-full h-2 bg-[#16223b] rounded-full overflow-hidden">
               <div

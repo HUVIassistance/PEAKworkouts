@@ -70,6 +70,20 @@
   background: var(--color-primary);
 }
 
+/* Rangées qui défilent horizontalement (barre d'onglets, filtres) : la barre
+   de défilement ne doit jamais être visible — le geste tactile suffit. */
+.no-scrollbar,
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* ------------------------------------------------------------------ mobile
    L'app est utilisée principalement sur téléphone (PWA installée). Les tailles
    Tailwind (text-xs, p-4…) sont en rem : relever la racine agrandit TOUT

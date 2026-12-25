@@ -137,16 +137,16 @@ export const ProgressionView: React.FC<ProgressionViewProps> = ({
           <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-[#f47b20] to-[#ff9f4d] flex items-center justify-center text-white shrink-0 shadow-sm">
             <Flame className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="text-[10px] uppercase font-semibold text-slate-400 block">
               Série active
             </span>
-            <div className="flex items-baseline gap-1">
+            <div className="flex items-baseline gap-1 whitespace-nowrap">
               <span className="font-mono-numbers text-xl font-bold text-white">{streak}</span>
-              <span className="text-[11px] text-slate-400">jours consécutifs</span>
+              <span className="text-[11px] text-slate-400">jours</span>
             </div>
-            <span className="text-[10px] font-semibold text-[#f47b20] block pt-0.5">
-              {isMilestone(streak) ? `Palier ${streak} jours 🎉` : `Prochain : ${nextMilestone(streak)} jours`}
+            <span className="text-[10px] font-semibold text-[#f47b20] block pt-0.5 truncate">
+              {isMilestone(streak) ? `Palier ${streak} jours 🎉` : `Prochain : ${nextMilestone(streak)} j`}
             </span>
           </div>
         </div>
