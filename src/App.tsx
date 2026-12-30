@@ -54,7 +54,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { soundEngine } from './utils/audio.ts';
-import { syncProgram, pushSessionToNotion, promoteSessionToNotion, flushPendingSessions } from './services/peakApi.ts';
+import { syncProgram, pushSessionToNotion, promoteSessionToNotion, flushPendingSessions, reconcileHistoryFromNotion } from './services/peakApi.ts';
 
 type NavigationTab = 'home' | 'workouts' | 'nutrition' | 'progression' | 'history' | 'exercises';
 
@@ -134,6 +134,13 @@ export default function App() {
 
     // Séances qui n'avaient pas pu partir (réseau coupé en salle) : on rejoue.
     void flushPendingSessions();
+    // Séances présentes dans Notion mais absentes de l'historique local
+    // (app fermée avant « Enregistrer et clôturer »…) : elles reviennent seules.
+    void reconcileHistoryFromNotion()
+      .then((n) => {
+        if (n > 0) setHistory(getWorkoutHistory());
+      })
+      .catch(() => {});
 
     const savedActive = getActiveWorkoutState();
     if (savedActive && savedActive.exercises && savedActive.exercises.length > 0) {

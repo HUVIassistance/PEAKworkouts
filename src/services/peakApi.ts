@@ -4,6 +4,7 @@ import {
   ExerciseDefinition,
   TrainingProgram,
   WorkoutSessionLog,
+  MuscleGroup,
 } from '../types/workout.ts';
 import {
   getAllExercises,
@@ -16,6 +17,8 @@ import {
   setActiveProgramId,
   removeDemoRoutines,
   getRoutines,
+  getWorkoutHistory,
+  importWorkoutLogs,
 } from '../utils/storage.ts';
 
 /**
@@ -443,4 +446,83 @@ export async function flushPendingSessions(): Promise<{ sent: number; remaining:
   if (sent) console.info('[peak-api] séances en attente transmises :', sent);
   return { sent, remaining: remaining.length };
 }
+
+// ------------------------------------------------------------------ réparation
+
+export interface RemoteSessionSummary {
+  sessionId: string;
+  date: string;
+  title: string;
+  durationMin: number | null;
+  setsDone: number | null;
+  setsPlanned: number | null;
+  volumeKg: number | null;
+  feeling: string | null;
+  workoutNotionId: string | null;
+  exercises: { name: string; sets: { weight: number; reps: number }[] }[];
+}
+
+const NOTION_FEELING_TO_APP: Record<string, WorkoutSessionLog['feeling']> = {
+  '⭐⭐⭐⭐⭐': '🔥 Top',
+  '⭐⭐⭐⭐': '💪 Bon',
+  '⭐⭐⭐': '😐 Moyen',
+  '⭐⭐': '🥵 Difficile',
+};
+
+export async function fetchRecentSessions(limit = 30): Promise<RemoteSessionSummary[]> {
+  const res = await fetch(API_BASE + '/sessions?limit=' + limit, {
+    headers: { 'x-peak-key': PEAK_KEY },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) throw new Error(data.error || 'API PEAK ' + res.status);
+  return data.sessions || [];
+}
+
+/**
+ * Réparation silencieuse de l'historique : toute séance présente dans Notion
+ * (même « Session ID ») mais absente de l'historique local est réimportée
+ * dated du bon jour. C'est ce qui permet de récupérer une séance que l'app
+ * n'avait pas enregistrée (fermée avant « Enregistrer et clôturer »).
+ * Sans effet si tout est déjà là ; jamais de doublon (dédup par id).
+ */
+export async function reconcileHistoryFromNotion(): Promise<number> {
+  const remote = await fetchRecentSessions(40);
+  const known = new Set(getWorkoutHistory().map((l) => l.id));
+  const missing = remote.filter(
+    (r) => r.sessionId && r.date && !known.has(r.sessionId) && r.exercises.length > 0
+  );
+  if (!missing.length) return 0;
+
+  const logs: WorkoutSessionLog[] = missing.map((r) => {
+    // Midi local : la date reste le jour dit, quelle que soit la bascule horaire.
+    const start = new Date(r.date + 'T12:00:00').getTime();
+    const durationSeconds = Math.max(60, (r.durationMin || 45) * 60);
+    return {
+      id: r.sessionId,
+      routineId: r.workoutNotionId ? 'notion-' + r.workoutNotionId : undefined,
+      routineName: r.title.replace(/\s*—\s*\d{4}-\d{2}-\d{2}\s*$/, '').trim() || r.title,
+      startTime: start,
+      endTime: start + durationSeconds * 1000,
+      durationSeconds,
+      exercises: r.exercises.map((e) => ({
+        exerciseName: e.name,
+        category: 'Corps complet' as MuscleGroup,
+        sets: e.sets.map((s, i) => ({
+          setNumber: i + 1,
+          weight: s.weight,
+          reps: s.reps,
+          completed: true,
+        })),
+      })),
+      totalVolumeKg: r.volumeKg || 0,
+      totalSetsCompleted: r.setsDone || r.exercises.reduce((a, e) => a + e.sets.length, 0),
+      dateString: r.date,
+      feeling: r.feeling ? NOTION_FEELING_TO_APP[r.feeling] : undefined,
+    };
+  });
+
+  importWorkoutLogs(logs);
+  return logs.length;
+}
+
 

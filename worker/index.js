@@ -480,6 +480,67 @@ async function pushSession(env, body) {
   return { ok: true, deduped: false, pageId: page.id, url: page.url, exercises: (body.exercises || []).length };
 }
 
+// ---------------------------------------------------------------- /sessions
+// Liste des séances Notion récentes. L'app s'en sert pour RÉPARER son
+// historique local (localStorage) : une séance qui n'a pas été enregistrée
+// sur le téléphone (app fermée, etc.) revient d'elle-même.
+
+function parseSessionExercises(lines) {
+  const out = [];
+  let started = false;
+  for (const ln of lines) {
+    if (/exercices r[ée]alis[ée]s/i.test(ln.text)) { started = true; continue; }
+    if (!started || ln.type !== 'bulleted_list_item') continue;
+    const raw = ln.text;
+    const dash = raw.indexOf(' — ');
+    const name = (dash >= 0 ? raw.slice(0, dash) : raw).trim();
+    const rest = dash >= 0 ? raw.slice(dash + 3) : '';
+    const sets = rest
+      .split('·')
+      .map((s) => {
+        const m = s.trim().match(/^(?:(\d+(?:[.,]\d+)?)\s*kg\s*[x×]\s*)?(\d+)\s*reps?/i);
+        if (!m) return null;
+        return {
+          weight: m[1] ? parseFloat(m[1].replace(',', '.')) : 0,
+          reps: parseInt(m[2], 10),
+        };
+      })
+      .filter(Boolean);
+    if (name && sets.length) out.push({ name, sets });
+  }
+  return out;
+}
+
+async function listSessions(env, limit) {
+  const res = await notion(env, '/v1/databases/' + DB_SESSIONS + '/query', {
+    page_size: Math.min(Math.max(limit || 30, 1), 50),
+    sorts: [{ property: 'Date', direction: 'descending' }],
+  });
+  const out = [];
+  for (const p of res.results || []) {
+    const pr = p.properties || {};
+    const date = (pr.Date && pr.Date.date && pr.Date.date.start) || null;
+    if (!date) continue;
+    const title = (rt(pr.Titre && pr.Titre.title) || rt(pr[''] && pr[''].title) || '').trim();
+    const lines = await blockLines(env, p.id, 0);
+    out.push({
+      sessionId: rt(pr['Session ID'] && pr['Session ID'].rich_text).trim(),
+      date,
+      title,
+      durationMin: (pr['Durée (min)'] && pr['Durée (min)'].number) || null,
+      setsDone: (pr['Séries faites'] && pr['Séries faites'].number) || null,
+      setsPlanned: (pr['Séries prévues'] && pr['Séries prévues'].number) || null,
+      volumeKg: (pr['Volume (kg)'] && pr['Volume (kg)'].number) || null,
+      feeling: (pr.Feeling && pr.Feeling.select && pr.Feeling.select.name) || null,
+      workoutNotionId:
+        (pr['Workout lié'] && pr['Workout lié'].relation && pr['Workout lié'].relation[0] && pr['Workout lié'].relation[0].id) ||
+        null,
+      exercises: parseSessionExercises(lines),
+    });
+  }
+  return { ok: true, sessions: out };
+}
+
 // ---------------------------------------------------------------- /promote
 
 /** Réécrit la prescription d'un workout dans Notion à partir de ce qui a été
@@ -584,6 +645,10 @@ export default {
 
       if (url.pathname === '/program' && request.method === 'GET') {
         return json(await buildProgram(env), 200, origin);
+      }
+
+      if (url.pathname === '/sessions' && request.method === 'GET') {
+        return json(await listSessions(env, parseInt(url.searchParams.get('limit') || '30', 10)), 200, origin);
       }
 
       if (url.pathname === '/session' && request.method === 'POST') {
