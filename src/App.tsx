@@ -20,6 +20,7 @@ import {
   getWorkoutHistory,
   saveWorkoutLog,
   deleteWorkoutLog,
+  importWorkoutLogs,
   getPersonalRecords,
   getAllExercises,
   saveActiveWorkoutState,
@@ -396,8 +397,8 @@ export default function App() {
   };
 
   const handleImportLogs = (logs: WorkoutSessionLog[]) => {
-    localStorage.setItem('peakform_history_v2', JSON.stringify(logs));
-    setHistory(logs);
+    const merged = importWorkoutLogs(logs);
+    setHistory(merged);
     setPersonalRecords(getPersonalRecords());
   };
 

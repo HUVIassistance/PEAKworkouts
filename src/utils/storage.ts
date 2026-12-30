@@ -239,6 +239,9 @@ export const PINNED_SESSION_DATES: Record<string, string> = {
   // Séance A lancée le 2 nov à 05 h 09 (après l'ancienne bascule) : Hugo
   // considère qu'elle appartient au 1er novembre.
   'log-1793614160417': '2026-11-01',
+  // Séance du 27 déc ajoutée rétroactivement (l'app ne l'avait pas enregistrée) :
+  // lancée à ~1 h 30 du matin, elle serait sinon re-datée du 26 par la bascule.
+  'log-1798782600000': '2026-12-27',
 };
 
 export function getDayRolloverHour(): number {
@@ -374,6 +377,23 @@ export function saveWorkoutLog(log: WorkoutSessionLog): void {
 export function deleteWorkoutLog(logId: string): void {
   const history = getWorkoutHistory().filter((h) => h.id !== logId);
   localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+}
+
+/** Fusionne des séances importées (fichier JSON) dans l'historique local.
+ *  Idempotent : une séance déjà présente (même id) est remplacée, pas dupliquée.
+ *  Écrit sous la clé COURANTE de l'historique — l'ancien import écrivait dans
+ *  `peakform_history_v2` (clé morte) : la séance disparaissait au rechargement. */
+export function importWorkoutLogs(logs: WorkoutSessionLog[]): WorkoutSessionLog[] {
+  const current = getWorkoutHistory();
+  const byId = new Map<string, WorkoutSessionLog>();
+  for (const l of current) if (l && l.id) byId.set(l.id, l);
+  for (const l of logs) if (l && l.id) byId.set(l.id, l);
+  const merged = Array.from(byId.values()).sort(
+    (a, b) => (b.startTime || 0) - (a.startTime || 0)
+  );
+  localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(merged));
+  merged.forEach((l) => updatePRsFromSession(l));
+  return getWorkoutHistory();
 }
 
 export function getLastWeightForExercise(exerciseName: string, exerciseId?: string): number | null {
